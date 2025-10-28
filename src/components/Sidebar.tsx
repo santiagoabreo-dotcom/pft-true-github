@@ -22,7 +22,7 @@ const menuItems = [
 
 export default function Sidebar() {
   return (
-    <div className="w-64 h-screen bg-gray-800 text-white flex flex-col">
+    <div className="w-64 bg-gray-800 text-white flex flex-col" style={{ height: 'calc(100vh - 64px)' }}>
       {/* Logo ASUR */}
       <div className="p-6 border-b border-gray-700">
         <div className="text-center">
