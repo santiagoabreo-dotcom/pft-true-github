@@ -1,4 +1,5 @@
 // Sidebar con módulos del proyecto ASUR
+import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faChartLine, 
@@ -20,14 +21,31 @@ const menuItems = [
   { name: 'Gestión de Espacios', icon: faBuilding },
 ];
 
-export default function Sidebar() {
+type Props = {
+  isOpen?: boolean;
+  onClose?: () => void;
+};
+
+export default function Sidebar({ isOpen = false, onClose }: Props) {
   return (
-    <div className="w-64 bg-gray-800 text-white flex flex-col" style={{ height: 'calc(100vh - 64px)' }}>
+    <>
+      {/* Sidebar container */}
+      <aside
+        className={`fixed top-16 left-0 bottom-0 z-40 w-64 bg-gray-800 text-white flex flex-col transform transition-transform duration-200 ease-in-out ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
       {/* Logo ASUR */}
       <div className="p-6 border-b border-gray-700">
         <div className="text-center">
-          <div className="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center mx-auto mb-2">
-            <span className="text-white font-bold text-lg">ASUR</span>
+          <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center mx-auto mb-2 p-2">
+            <Image 
+              src="/asur-logo.png" 
+              alt="ASUR Logo" 
+              width={48} 
+              height={48}
+              className="object-contain"
+            />
           </div>
           <p className="text-sm text-gray-300">Sistema de Gestión</p>
         </div>
@@ -46,12 +64,11 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* Footer */}
-      <div className="p-4 border-t border-gray-700">
-        <p className="text-xs text-gray-400 text-center">
-          Proyecto Final - UTEC 2025
-        </p>
-      </div>
-    </div>
+        {/* Footer */}
+        <div className="p-4 border-t border-gray-700">
+          <p className="text-xs text-gray-400 text-center">Proyecto Final - UTEC 2025</p>
+        </div>
+      </aside>
+    </>
   );
 }
