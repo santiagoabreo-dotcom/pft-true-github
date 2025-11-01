@@ -39,10 +39,19 @@ export function useABM<T extends { id: string | number }>(config: ABMConfig<T>) 
         }
       }));
     } catch (error) {
+      // Mostrar tabla vacía cuando no hay conexión API
+      // eslint-disable-next-line no-console
+      console.warn('No se pudo conectar a la API, mostrando tabla vacía:', error);
       setState(prev => ({
         ...prev,
+        data: [],
         loading: false,
-        error: error instanceof Error ? error.message : 'Error al cargar datos'
+        error: null, // No mostrar error, solo tabla vacía
+        pagination: {
+          ...prev.pagination,
+          total: 0,
+          totalPages: 0
+        }
       }));
     }
   };
@@ -108,10 +117,13 @@ export function useABM<T extends { id: string | number }>(config: ABMConfig<T>) 
       await loadData();
       closeModal();
     } catch (error) {
+      const errMsg = (error as any)?.response?.data?.message || (error as any)?.message || 'Error al crear';
+      // eslint-disable-next-line no-console
+      console.error('useABM.createItem error:', error);
       setState(prev => ({
         ...prev,
         loading: false,
-        error: error instanceof Error ? error.message : 'Error al crear'
+        error: String(errMsg)
       }));
       throw error;
     }
@@ -124,10 +136,13 @@ export function useABM<T extends { id: string | number }>(config: ABMConfig<T>) 
       await loadData();
       closeModal();
     } catch (error) {
+      const errMsg = (error as any)?.response?.data?.message || (error as any)?.message || 'Error al actualizar';
+      // eslint-disable-next-line no-console
+      console.error('useABM.updateItem error:', error);
       setState(prev => ({
         ...prev,
         loading: false,
-        error: error instanceof Error ? error.message : 'Error al actualizar'
+        error: String(errMsg)
       }));
       throw error;
     }
@@ -143,10 +158,13 @@ export function useABM<T extends { id: string | number }>(config: ABMConfig<T>) 
       await config.api.delete(id);
       await loadData();
     } catch (error) {
+      const errMsg = (error as any)?.response?.data?.message || (error as any)?.message || 'Error al eliminar';
+      // eslint-disable-next-line no-console
+      console.error('useABM.deleteItem error:', error);
       setState(prev => ({
         ...prev,
         loading: false,
-        error: error instanceof Error ? error.message : 'Error al eliminar'
+        error: String(errMsg)
       }));
     }
   };

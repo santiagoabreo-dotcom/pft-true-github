@@ -28,6 +28,7 @@ export default function ABMManager<T extends { id: string | number }>({
     openModal,
     deleteItem
   } = useABM(config);
+  
 
   const handleEdit = (item: T) => {
     openModal('edit', item);
