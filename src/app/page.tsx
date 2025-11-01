@@ -1,8 +1,8 @@
 // Página de bienvenida - ASUR
 import Link from 'next/link';
+import AsurLogo from '@/components/AsurLogo';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
-  faHandsHelping, 
   faUsers, 
   faSignInAlt
 } from '@fortawesome/free-solid-svg-icons';
@@ -15,8 +15,12 @@ export default function HomePage() {
         <div className="max-w-4xl mx-auto px-4 py-6">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-                <FontAwesomeIcon icon={faHandsHelping} className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 flex items-center justify-center">
+                <AsurLogo 
+                  width={40} 
+                  height={40}
+                  color="#2563eb"
+                />
               </div>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">ASUR</h1>
@@ -68,7 +72,11 @@ export default function HomePage() {
 
           <div className="bg-white p-6 rounded-lg shadow-sm border">
             <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-              <FontAwesomeIcon icon={faHandsHelping} className="w-6 h-6 text-green-600" />
+              <AsurLogo 
+                width={24} 
+                height={24}
+                color="#16a34a"
+              />
             </div>
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Actividades</h3>
             <p className="text-gray-600">
@@ -105,7 +113,11 @@ export default function HomePage() {
       <footer className="bg-gray-800 text-white py-8">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <div className="flex items-center justify-center space-x-2 mb-4">
-            <FontAwesomeIcon icon={faHandsHelping} className="w-5 h-5" />
+            <AsurLogo 
+              width={20} 
+              height={20}
+              color="white"
+            />
             <span className="font-semibold">ASUR</span>
           </div>
           <p className="text-gray-400">

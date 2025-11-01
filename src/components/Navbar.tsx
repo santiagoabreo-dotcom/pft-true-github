@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import AsurLogo from '@/components/AsurLogo';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUser, faBars, faCog, faSignOutAlt, faSignInAlt } from '@fortawesome/free-solid-svg-icons';
 import { useAuthStore } from '@/store/auth';
@@ -38,8 +39,8 @@ export default function Navbar({ onToggleSidebar }: Props) {
   return (
     <nav className="bg-gray-800 text-white fixed top-0 left-0 right-0 z-50 h-16 shadow-lg">
       <div className="h-16 px-4">
-        <div className="flex justify-between items-center h-16">
-          {/* Left: hamburger + logo - pegado al borde izquierdo */}
+        <div className="flex items-center justify-between h-16 relative">
+          {/* Left: hamburger + texto ASUR */}
           <div className="flex items-center">
             <button
               aria-label="Abrir sidebar"
@@ -48,11 +49,18 @@ export default function Navbar({ onToggleSidebar }: Props) {
             >
               <FontAwesomeIcon icon={faBars} className="w-5 h-5" />
             </button>
-
             <div className="flex items-center ml-3">
               <span className="text-xl font-bold text-blue-400">ASUR</span>
-              <span className="ml-2 text-sm text-gray-400 hidden sm:block">Sistema de Gestión</span>
             </div>
+          </div>
+
+          {/* Center: Solo el Logo */}
+          <div className="absolute left-1/2 transform -translate-x-1/2">
+            <AsurLogo 
+              width={40} 
+              height={40}
+              color="#60a5fa"
+            />
           </div>
 
           {/* Right: user profile o login - pegado al borde derecho */}
