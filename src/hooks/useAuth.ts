@@ -10,21 +10,59 @@ export function useAuth() {
   const login = async (email: string, password: string) => {
     try {
       const response = await authApi.login({ email, password });
-      const { user: userData, token } = response.data;
       
-      // Guardar usuario con token en el store
-      const authUser = {
-        ...userData,
+      const { token } = response.data;
+      
+      if (!token) {
+        throw new Error('No se recibió token del servidor');
+      }
+
+      // Temporalmente guardamos el token para poder hacer la llamada
+      const tempAuthUser = { 
+        idUsuario: 0,
+        nroDocumento: '',
+        priNombre: email.split('@')[0],
+        priApellido: '',
+        mail: email,
+        usuEstado: 'ACTIVO',
+        id_rol: 1,
         token
       };
+      setUser(tempAuthUser as any);
       
-      setUser(authUser);
+      try {
+        // Usar la API de usuarios que ya tenemos configurada
+        const { usuariosApi } = await import('@/lib/api');
+        const usersResponse = await usuariosApi.listar();
+        
+        // Buscar el usuario actual por email
+        const currentUser = usersResponse.data.find((u: any) => u.mail === email);
+        
+        if (currentUser) {
+          // Guardar usuario completo con token en el store
+          const authUser = {
+            ...currentUser,
+            token
+          };
+          
+          setUser(authUser);
+        }
+      } catch (userError) {
+        console.warn('Error obteniendo datos del usuario:', userError);
+      }
       
       // Redirigir al dashboard
       router.push('/dashboard');
       
       return { success: true };
     } catch (error: any) {
+      console.error('Error en login:', error);
+      console.error('Detalles del error:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      });
+      
       const message = error.response?.data?.message || 'Error de autenticación';
       return { success: false, error: message };
     }

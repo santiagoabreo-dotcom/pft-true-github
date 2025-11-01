@@ -2,12 +2,32 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-// Tipo para el usuario autenticado
+// Funciones para manejar cookies
+const setCookie = (name: string, value: string, days: number = 7) => {
+  if (typeof window !== 'undefined') {
+    const expires = new Date();
+    expires.setTime(expires.getTime() + (days * 24 * 60 * 60 * 1000));
+    document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/`;
+  }
+};
+
+const deleteCookie = (name: string) => {
+  if (typeof window !== 'undefined') {
+    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;`;
+  }
+};
+
+// Tipo para el usuario autenticado - coincide con User de BD
 interface AuthUser {
-  id: number;
-  nombre: string;
-  email: string;
-  idRol: number;
+  idUsuario: number;
+  nroDocumento: string;
+  priNombre: string;
+  segNombre?: string;
+  priApellido: string;
+  segApellido?: string;
+  mail: string;
+  id_rol: number;
+  usuEstado: string;
   token: string; // JWT token
   permissions?: string[];
 }
@@ -27,15 +47,21 @@ export const useAuthStore = create<AuthStore>()(
       user: null,
       isLoggedIn: false,
       
-      setUser: (user: AuthUser) => set({ 
-        user, 
-        isLoggedIn: true 
-      }),
+      setUser: (user: AuthUser) => {
+        setCookie('auth-token', user.token);
+        set({ 
+          user, 
+          isLoggedIn: true 
+        });
+      },
       
-      logout: () => set({ 
-        user: null, 
-        isLoggedIn: false 
-      }),
+      logout: () => {
+        deleteCookie('auth-token');
+        set({ 
+          user: null, 
+          isLoggedIn: false 
+        });
+      },
       
       updateUserPermissions: (permissions: string[]) => {
         const currentUser = get().user;

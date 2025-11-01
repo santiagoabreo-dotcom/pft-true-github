@@ -16,9 +16,11 @@ const api = axios.create({
 // Interceptor para agregar JWT token automáticamente
 api.interceptors.request.use(
   (config) => {
+    console.log('Request interceptor - URL:', config.url);
     // Obtener token del localStorage (Zustand persist lo guarda ahí)
     if (typeof window !== 'undefined') {
       const authStore = localStorage.getItem('auth-storage');
+      console.log('Auth storage encontrado:', !!authStore);
       if (authStore) {
         try {
           const parsed = JSON.parse(authStore);
@@ -26,15 +28,21 @@ api.interceptors.request.use(
           
           if (token) {
             config.headers.Authorization = `Bearer ${token}`;
+            console.log('Token agregado al header');
+          } else {
+            console.log('No se encontró token en auth storage');
           }
         } catch (error) {
           console.warn('Error parsing auth storage:', error);
         }
+      } else {
+        console.log('No hay auth storage disponible');
       }
     }
     return config;
   },
   (error) => {
+    console.error('Error en request interceptor:', error);
     return Promise.reject(error);
   }
 );
@@ -103,9 +111,13 @@ export const espaciosApi = {
   eliminar: (id: number) => api.delete(`/espacios/${id}`),
 };
 
-// ===== AUDITORÍA =====
-export const auditoriaApi = {
-  listar: () => api.get('/auditoria'),
+// ===== TIPOS DE ACTIVIDAD =====
+export const tipoActividadesApi = {
+  listar: () => api.get('/tipo-actividad'),
+  obtener: (id: number) => api.get(`/tipo-actividad/${id}`),
+  crear: (tipoActividad: any) => api.post('/tipo-actividad', tipoActividad),
+  actualizar: (id: number, tipoActividad: any) => api.put(`/tipo-actividad/${id}`, tipoActividad),
+  eliminar: (id: number) => api.delete(`/tipo-actividad/${id}`),
 };
 
 // ===== INSCRIPCIONES =====
@@ -127,10 +139,47 @@ export const reservasApi = {
   reportePorEspacio: (idEspacio: number) => api.get(`/reservas/reporte/por-espacio/${idEspacio}`),
 };
 
+// ===== PAGOS =====
+export const pagosApi = {
+  listar: () => api.get('/pagos'),
+  obtener: (id: number) => api.get(`/pagos/${id}`),
+  crear: (pago: any) => api.post('/pagos', pago),
+  actualizar: (id: number, pago: any) => api.put(`/pagos/${id}`, pago),
+  eliminar: (id: number) => api.delete(`/pagos/${id}`),
+  listarPorUsuario: (idUsuario: number) => api.get(`/pagos/usuario/${idUsuario}/fecha`),
+  listarPorFecha: () => api.get('/pagos/fecha'),
+  listarPorActividad: (idActividad: number) => api.get(`/pagos/actividad/${idActividad}`),
+};
+
+// ===== AUXILIARES ADMINISTRATIVOS =====
+export const auxiliaresApi = {
+  listar: () => api.get('/auxiliares'),
+  obtener: (id: number) => api.get(`/auxiliares/${id}`),
+  crear: (auxiliar: any) => api.post('/auxiliares', auxiliar),
+  eliminar: (id: number) => api.delete(`/auxiliares/${id}`),
+  buscarPorUsuario: (idUsuario: number) => api.get(`/auxiliares/usuario/${idUsuario}`),
+};
+
+// ===== ACCESOS FUNCIONALIDADES =====
+export const accesosFuncionalidadesApi = {
+  listar: () => api.get('/accesos-funcionalidades'),
+  crear: (acceso: any) => api.post('/accesos-funcionalidades', acceso),
+  listarPorPerfil: (idPerfil: number) => api.get(`/accesos-funcionalidades/perfil/${idPerfil}`),
+  eliminar: (idPerfil: number, idFuncionalidad: number) => api.delete(`/accesos-funcionalidades/${idPerfil}/${idFuncionalidad}`),
+};
+
+// ===== AUDITORÍA =====
+export const auditoriaApi = {
+  listar: () => api.get('/auditoria'),
+};
+
 // ===== AUTENTICACIÓN =====
 export const authApi = {
   login: (credentials: { email: string; password: string }) => 
-    api.post('/auth/login', credentials),
+    api.post('/auth/login', { 
+      username: credentials.email,  // Backend espera 'username' 
+      password: credentials.password 
+    }),
   refresh: () => api.post('/auth/refresh'),
   logout: () => api.post('/auth/logout'),
 };
