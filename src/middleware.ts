@@ -37,12 +37,8 @@ export function middleware(request: NextRequest) {
     }
   }
   
-  // Redirigir raíz
-  if (pathname === '/') {
-    const token = request.cookies.get('auth-token')?.value;
-    const redirectUrl = token ? '/dashboard' : '/auth/login';
-    return NextResponse.redirect(new URL(redirectUrl, request.url));
-  }
+  // La página raíz (/) es pública, no redirigir
+  // Los usuarios autenticados pueden acceder desde el botón en la landing page
   
   return NextResponse.next();
 }
