@@ -13,6 +13,47 @@ const api = axios.create({
   },
 });
 
+// Interceptor para agregar JWT token automáticamente
+api.interceptors.request.use(
+  (config) => {
+    // Obtener token del localStorage (Zustand persist lo guarda ahí)
+    if (typeof window !== 'undefined') {
+      const authStore = localStorage.getItem('auth-storage');
+      if (authStore) {
+        try {
+          const parsed = JSON.parse(authStore);
+          const token = parsed?.state?.user?.token;
+          
+          if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+          }
+        } catch (error) {
+          console.warn('Error parsing auth storage:', error);
+        }
+      }
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Interceptor para manejar respuestas de error (401, etc.)
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // Token expirado o inválido, limpiar store y redirigir
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('auth-storage');
+        window.location.href = '/auth/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 // ===== USUARIOS =====
 export const usuariosApi = {
   listar: () => api.get('/usuarios'),
@@ -88,7 +129,10 @@ export const reservasApi = {
 
 // ===== AUTENTICACIÓN =====
 export const authApi = {
-  login: (credentials: any) => api.post('/auth/login', credentials),
+  login: (credentials: { email: string; password: string }) => 
+    api.post('/auth/login', credentials),
+  refresh: () => api.post('/auth/refresh'),
+  logout: () => api.post('/auth/logout'),
 };
 
 export default api;
