@@ -11,14 +11,20 @@ import {
   faBuilding 
 } from '@fortawesome/free-solid-svg-icons';
 
-const menuItems = [
-  { name: 'Dashboard', icon: faChartLine },
-  { name: 'Gestión de Usuarios', icon: faUsers },
-  { name: 'Gestión de Perfiles', icon: faUserTag },
-  { name: 'Gestión de Funcionalidades', icon: faCogs },
-  { name: 'Auditoría', icon: faClipboardList },
-  { name: 'Gestión de Actividades', icon: faCalendarAlt },
-  { name: 'Gestión de Espacios', icon: faBuilding },
+interface MenuItem {
+  name: string;
+  icon: any;
+  href: string;
+}
+
+const menuItems: MenuItem[] = [
+  { name: 'Dashboard', icon: faChartLine, href: '/dashboard' },
+  { name: 'Gestión de Usuarios', icon: faUsers, href: '/usuarios' },
+  { name: 'Gestión de Perfiles', icon: faUserTag, href: '/perfiles' },
+  { name: 'Gestión de Funcionalidades', icon: faCogs, href: '/funcionalidades' },
+  { name: 'Auditoría', icon: faClipboardList, href: '/auditoria' },
+  { name: 'Gestión de Actividades', icon: faCalendarAlt, href: '/actividades' },
+  { name: 'Gestión de Espacios', icon: faBuilding, href: '/espacios' },
 ];
 
 type Props = {
@@ -54,13 +60,14 @@ export default function Sidebar({ isOpen = false, onClose }: Props) {
       {/* Menú de módulos */}
       <nav className="flex-1 py-4 overflow-y-auto">
         {menuItems.map((item) => (
-          <div
+          <a
             key={item.name}
-            className="flex items-center px-4 py-3 hover:bg-gray-700 cursor-pointer transition-colors"
+            href={item.href}
+            className="flex items-center px-4 py-3 hover:bg-gray-700 cursor-pointer transition-colors text-white no-underline"
           >
             <FontAwesomeIcon icon={item.icon} className="mr-3 w-4 h-4" />
             <span className="text-sm">{item.name}</span>
-          </div>
+          </a>
         ))}
       </nav>
 
