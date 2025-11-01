@@ -15,7 +15,7 @@ export default function LayoutClient({ children }: Props) {
   const pathname = usePathname();
   
   // Rutas que NO requieren autenticación
-  const publicRoutes = ['/auth/login', '/auth/register'];
+  const publicRoutes = ['/auth/login', '/auth/register', '/'];
   const isPublicRoute = publicRoutes.includes(pathname);
 
   function toggleSidebar() {
