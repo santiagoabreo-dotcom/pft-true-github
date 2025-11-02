@@ -202,8 +202,8 @@ export default function DataTable<T extends { id: string | number }>({
             ) : (
               data.map((row, index) => (
                 <tr key={row.id} className="hover:bg-gray-50">
-                  {columns.map((column) => (
-                    <td key={String(column.key)} className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {columns.map((column, colIndex) => (
+                    <td key={`${row.id}-${String(column.key)}-${colIndex}`} className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {renderCellValue(column, row[column.key], row)}
                     </td>
                   ))}
@@ -214,8 +214,8 @@ export default function DataTable<T extends { id: string | number }>({
                         {onView && (
                           <button
                             onClick={() => onView(row)}
-                            className="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50"
-                            title="Ver"
+                            className="inline-flex items-center justify-center w-8 h-8 text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200 hover:border-blue-300 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
+                            title="Ver detalles"
                           >
                             <FontAwesomeIcon icon={faEye} className="h-4 w-4" />
                           </button>
@@ -224,7 +224,7 @@ export default function DataTable<T extends { id: string | number }>({
                         {onEdit && (
                           <button
                             onClick={() => onEdit(row)}
-                            className="text-green-600 hover:text-green-900 p-1 rounded hover:bg-green-50"
+                            className="inline-flex items-center justify-center w-8 h-8 text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 hover:border-amber-300 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-opacity-50"
                             title="Editar"
                           >
                             <FontAwesomeIcon icon={faEdit} className="h-4 w-4" />
@@ -234,7 +234,7 @@ export default function DataTable<T extends { id: string | number }>({
                         {onDelete && (
                           <button
                             onClick={() => onDelete(row)}
-                            className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50"
+                            className="inline-flex items-center justify-center w-8 h-8 text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 hover:border-red-300 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50"
                             title="Eliminar"
                           >
                             <FontAwesomeIcon icon={faTrash} className="h-4 w-4" />
@@ -242,20 +242,34 @@ export default function DataTable<T extends { id: string | number }>({
                         )}
                         
                         {/* Acciones personalizadas */}
-                        {customActions.map((action) => {
-                          if (action.condition && !action.condition(row)) return null;
-                          
-                          return (
-                            <button
-                              key={action.key}
-                              onClick={() => action.onClick(row)}
-                              className={`p-1 rounded hover:bg-${action.color}-50 text-${action.color}-600 hover:text-${action.color}-900`}
-                              title={action.label}
-                            >
-                              {action.icon && <FontAwesomeIcon icon={action.icon} className="h-4 w-4" />}
-                            </button>
-                          );
-                        })}
+                        {customActions && customActions.length > 0 && 
+                          customActions
+                            .filter(action => !action.condition || action.condition(row))
+                            .map((action) => {
+                              // Mapeo de colores para mejor compatibilidad con Tailwind
+                              const colorClasses = {
+                                primary: 'text-blue-600 bg-blue-50 hover:bg-blue-100 border-blue-200 hover:border-blue-300 focus:ring-blue-500',
+                                secondary: 'text-gray-600 bg-gray-50 hover:bg-gray-100 border-gray-200 hover:border-gray-300 focus:ring-gray-500',
+                                success: 'text-green-600 bg-green-50 hover:bg-green-100 border-green-200 hover:border-green-300 focus:ring-green-500',
+                                danger: 'text-red-600 bg-red-50 hover:bg-red-100 border-red-200 hover:border-red-300 focus:ring-red-500',
+                                warning: 'text-yellow-600 bg-yellow-50 hover:bg-yellow-100 border-yellow-200 hover:border-yellow-300 focus:ring-yellow-500',
+                                info: 'text-cyan-600 bg-cyan-50 hover:bg-cyan-100 border-cyan-200 hover:border-cyan-300 focus:ring-cyan-500'
+                              };
+                              
+                              const colorClass = colorClasses[action.color] || colorClasses.primary;
+                              
+                              return (
+                                <button
+                                  key={action.key}
+                                  onClick={() => action.onClick(row)}
+                                  className={`inline-flex items-center justify-center w-8 h-8 border rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-opacity-50 ${colorClass}`}
+                                  title={action.label}
+                                >
+                                  {action.icon && <FontAwesomeIcon icon={action.icon} className="h-4 w-4" />}
+                                </button>
+                              );
+                            })
+                        }
                       </div>
                     </td>
                   )}
