@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('admin@true.com.uy');
@@ -81,6 +82,15 @@ export default function LoginPage() {
           >
             {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
           </button>
+
+          <div className="text-center">
+            <Link 
+              href="/auth/register"
+              className="text-blue-600 hover:text-blue-800 text-sm"
+            >
+              ¿No tienes cuenta? Regístrate aquí
+            </Link>
+          </div>
         </form>
         
         <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
