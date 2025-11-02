@@ -79,11 +79,11 @@ export default function ABMManager<T extends { id: string | number }>({
         onDelete={config.actions?.delete !== false ? handleDelete : undefined}
         onView={handleView}
         onCreate={config.actions?.create !== false ? handleCreate : undefined}
-        customActions={config.actions?.custom}
+        customActions={config.actions?.custom || []}
         showActions={
           config.actions?.edit !== false || 
-          config.actions?.delete !== false || 
-          (config.actions?.custom && config.actions.custom.length > 0)
+          config.actions?.delete !== false ||
+          ((config.actions?.custom || []).length > 0)
         }
         showCreate={config.actions?.create !== false}
       />

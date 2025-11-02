@@ -25,9 +25,13 @@ export function useABM<T extends { id: string | number }>(config: ABMConfig<T>) 
 
   // Cargar datos
   const loadData = async () => {
+    console.log('useABM.loadData() iniciando...');
     setState(prev => ({ ...prev, loading: true, error: null }));
     try {
+      console.log('Llamando a config.api.list()');
       const response = await config.api.list();
+      console.log('Respuesta recibida:', response);
+      
       setState(prev => ({
         ...prev,
         data: response.data,
@@ -38,6 +42,8 @@ export function useABM<T extends { id: string | number }>(config: ABMConfig<T>) 
           totalPages: Math.ceil(response.data.length / prev.pagination.pageSize)
         }
       }));
+      
+      console.log('Estado actualizado, total de registros:', response.data.length);
     } catch (error) {
       // Mostrar tabla vacía cuando no hay conexión API
       // eslint-disable-next-line no-console

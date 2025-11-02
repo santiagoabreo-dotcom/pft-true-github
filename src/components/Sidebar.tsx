@@ -1,5 +1,5 @@
 // Sidebar con módulos del proyecto ASUR
-import Image from 'next/image';
+import AsurLogo from '@/components/AsurLogo';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faChartLine, 
@@ -45,12 +45,10 @@ export default function Sidebar({ isOpen = false, onClose }: Props) {
       <div className="p-6 border-b border-gray-700">
         <div className="text-center">
           <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center mx-auto mb-2 p-2">
-            <Image 
-              src="/asur-logo.png" 
-              alt="ASUR Logo" 
+            <AsurLogo 
               width={48} 
               height={48}
-              className="object-contain"
+              color="#2563eb"
             />
           </div>
           <p className="text-sm text-gray-300">Sistema de Gestión</p>
