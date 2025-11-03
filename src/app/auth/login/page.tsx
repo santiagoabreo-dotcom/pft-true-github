@@ -77,7 +77,6 @@ export default function LoginPage() {
               />
             </div>
 
-            {/* Botón de login */}
             <button
               type="submit"
               disabled={loading}
