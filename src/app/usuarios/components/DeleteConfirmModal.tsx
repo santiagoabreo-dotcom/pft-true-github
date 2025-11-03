@@ -1,6 +1,7 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTrash, faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
+import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
+import BaseModal from '@/components/ui/BaseModal';
 
 interface DeleteConfirmModalProps {
   user: { priNombre: string; priApellido: string } | null;
@@ -17,60 +18,51 @@ export default function DeleteConfirmModal({
   onConfirm, 
   isLoading = false 
 }: DeleteConfirmModalProps) {
-  if (!isOpen || !user) return null;
+  if (!user) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Fondo difuminado */}
-      <div 
-        className="absolute inset-0 bg-black/30 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-      ></div>
-      
-      {/* Modal content */}
-      <div className="relative bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full mx-4 transform transition-all">
-        <div className="text-center">
-          {/* Icono de advertencia */}
-          <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
-            <FontAwesomeIcon icon={faExclamationTriangle} className="text-red-600 text-xl" />
-          </div>
-          
-          {/* Título */}
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
-            Confirmar Eliminación
-          </h3>
-          
-          {/* Mensaje */}
-          <p className="text-gray-600 mb-6">
+    <BaseModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Confirmar Eliminación"
+      icon={faExclamationTriangle}
+      iconColor="text-red-600"
+      maxWidth="sm"
+    >
+      <div className="text-center space-y-6">
+        {/* Mensaje */}
+        <div>
+          <p className="text-gray-600 mb-2">
             ¿Está seguro de que desea dar de baja al usuario{' '}
             <span className="font-semibold text-gray-900">
               {user.priNombre} {user.priApellido}
             </span>?
           </p>
-          <p className="text-sm text-gray-500 mb-6">
-            Esta acción marcará al usuario como inactivo.
+          <p className="text-sm text-gray-500">
+            Esta acción cambiará el estado del usuario a INACTIVO.
           </p>
         </div>
         
         {/* Botones */}
-        <div className="flex gap-3 justify-end">
+        <div className="flex space-x-3">
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             disabled={isLoading}
+            className="flex-1 px-4 py-3 text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 disabled:opacity-50 font-medium transition-colors duration-200"
           >
             Cancelar
           </button>
           <button
+            type="button"
             onClick={onConfirm}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center disabled:opacity-50"
             disabled={isLoading}
+            className="flex-1 px-4 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors duration-200"
           >
-            <FontAwesomeIcon icon={faTrash} className="mr-2" />
             {isLoading ? 'Eliminando...' : 'Eliminar'}
           </button>
         </div>
       </div>
-    </div>
+    </BaseModal>
   );
 }

@@ -3,10 +3,10 @@
 
 import { useState } from 'react';
 import ABMManager from '@/components/crud/ABMManager';
-import { usuariosApi } from '@/lib/api';
+import userService from './services/userService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUserCheck } from '@fortawesome/free-solid-svg-icons';
-import type { User } from '@/types';
+import type { User, UserWithId } from '@/types';
 import type { ABMConfig } from '@/types/abm';
 
 // Componentes extraídos
@@ -23,44 +23,26 @@ import { createUserActions } from './config/userActions';
 // Hook personalizado
 import { useUserManagement } from './hooks/useUserManagement';
 
-// Tipo extendido para compatibilidad con ABM
-type UserWithId = User & { id: string | number };
-
-// Adaptador de API para usuarios
+// Adaptador de API para usuarios usando el servicio centralizado
 const usuariosApiAdapter = {
-  list: async () => {
-    try {
-      const response = await usuariosApi.listar();
-      console.log('Respuesta de API usuarios:', response);
-      
-      // Agregar campo id para compatibilidad con ABM
-      const dataWithId = response.data.map((user: User) => ({
-        ...user,
-        id: user.idUsuario
-      }));
-      
-      console.log('Datos procesados para ABM:', dataWithId);
-      console.log('Primer usuario ejemplo:', dataWithId[0]);
-      console.log('nroSocio del primer usuario:', dataWithId[0]?.nroSocio);
-      return { data: dataWithId };
-    } catch (error) {
-      console.error('Error al cargar usuarios:', error);
-      throw error;
-    }
-  },
+  list: () => userService.list(),
   
   create: async (data: Partial<UserWithId>) => {
-    const response = await usuariosApi.crear(data);
-    return { data: response.data };
+    const response = await userService.create(data);
+    // Agregar campo id para compatibilidad
+    const userWithId: UserWithId = { ...response.data, id: response.data.idUsuario };
+    return { data: userWithId };
   },
   
   update: async (id: string | number, data: Partial<UserWithId>) => {
-    const response = await usuariosApi.actualizar(Number(id), data);
-    return { data: response.data };
+    const response = await userService.update(Number(id), data);
+    // Agregar campo id para compatibilidad
+    const userWithId: UserWithId = { ...response.data, id: response.data.idUsuario };
+    return { data: userWithId };
   },
   
   delete: async (id: string | number) => {
-    await usuariosApi.eliminar(Number(id));
+    await userService.delete(Number(id));
   }
 };
 

@@ -64,6 +64,9 @@ export interface User {
   usuario_actualizador?: string;
 }
 
+// Tipo extendido para compatibilidad con ABM
+export type UserWithId = User & { id: string | number };
+
 export interface Telefono {
   idUsuario: number;
   nroTelefono: string;
