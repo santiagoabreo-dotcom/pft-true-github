@@ -328,13 +328,9 @@ refactor: refactorización
 
 ## 👥 Contribuidores
 
-- **Santiago Abreo** - Desarrollo principal y arquitectura
-- **Mario Principe** - Componentes ABM
-- **Carlos Bordolli** - Backend integration
-
-## 📄 Licencia
-
-Este proyecto es para uso interno de ASUR (Asociación de Sordos del Uruguay).
+- **Santiago Abreo**
+- **Mario Principe**
+- **Carlos Bordolli**
 
 ---
 
