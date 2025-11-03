@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function LoginPage() {
@@ -76,6 +77,7 @@ export default function LoginPage() {
               />
             </div>
 
+            {/* Botón de login */}
             <button
               type="submit"
               disabled={loading}
@@ -124,6 +126,16 @@ export default function LoginPage() {
               </svg>
               Microsoft
             </button>
+          </div>
+          
+          {/* Enlaces y demo */}
+          <div className="mt-4 text-center text-sm">
+            <Link 
+              href="/auth/register"
+              className="text-blue-600 hover:text-blue-800"
+            >
+              ¿No tienes cuenta? Regístrate aquí
+            </Link>
           </div>
           
           <div className="mt-4 bg-blue-50 border border-blue-200 rounded p-3">
