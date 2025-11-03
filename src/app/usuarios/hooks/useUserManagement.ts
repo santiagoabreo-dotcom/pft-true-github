@@ -1,11 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { usuariosApi } from '@/lib/api';
-import type { User } from '@/types';
-
-// Tipo extendido para compatibilidad con ABM
-type UserWithId = User & { id: string | number };
+import userService from '../services/userService';
+import type { UserWithId } from '@/types';
 
 export function useUserManagement(onDataRefresh?: () => void) {
   // Estados para modal de aprobación
@@ -65,30 +62,7 @@ export function useUserManagement(onDataRefresh?: () => void) {
     
     setIsDeleting(true);
     try {
-      // Crear el DTO en el formato que espera el backend
-      const updateData = {
-        nroDocumento: deleteUser.nroDocumento,
-        priNombre: deleteUser.priNombre,
-        segNombre: deleteUser.segNombre || '',
-        priApellido: deleteUser.priApellido,
-        segApellido: deleteUser.segApellido || '',
-        tipoDoc: deleteUser.tipoDoc,
-        fecNacimiento: deleteUser.fecNacimiento,
-        email: deleteUser.mail, // Backend usa 'email', frontend usa 'mail'
-        usuEstado: 'INACTIVO', // Cambiar estado a INACTIVO
-        calle: deleteUser.calle,
-        nroPuerta: deleteUser.nroPuerta,
-        nroApartamento: deleteUser.nroApartamento || '',
-        bis: deleteUser.bis || false,
-        codPostal: deleteUser.codPostal || '',
-        idCiudad: deleteUser.idCiudad || 1, // Valor por defecto
-        idPerfil: deleteUser.idPerfil || 1, // Usar idPerfil real del usuario, no el rol
-        contrasena: 'temp123', // Contraseña temporal (requerida por el DTO)
-        id_rol: deleteUser.id_rol, // Mantener rol actual
-        telefonos: [] // Lista vacía por defecto
-      };
-      
-      await usuariosApi.actualizar(Number(deleteUser.idUsuario), updateData);
+      await userService.delete(Number(deleteUser.idUsuario));
       alert('Usuario dado de baja exitosamente');
       
       // Refrescar los datos usando el callback si está disponible

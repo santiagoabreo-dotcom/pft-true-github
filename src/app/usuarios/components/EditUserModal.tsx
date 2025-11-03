@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEdit } from '@fortawesome/free-solid-svg-icons';
-import { usuariosApi } from '@/lib/api';
 import BaseModal from '@/components/ui/BaseModal';
+import userService from '../services/userService';
 import { UserWithId, createUserDTO, refreshUserData } from '../utils/userUtils';
 
 interface EditUserModalProps {
@@ -54,7 +54,7 @@ export default function EditUserModal({ user, isOpen, onClose, onUserUpdated }: 
         idPerfil: updatedUser.id_rol // Importante: usar id_rol como idPerfil
       });
       
-      await usuariosApi.actualizar(Number(user.idUsuario), updateData);
+      await userService.update(Number(user.idUsuario), updateData);
       refreshUserData(onUserUpdated);
       onClose();
     } catch (error: any) {

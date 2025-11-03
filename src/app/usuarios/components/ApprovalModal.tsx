@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faTimes, faClock, faCheckCircle, faTimesCircle, faUserCog } from '@fortawesome/free-solid-svg-icons';
-import { usuariosApi } from '@/lib/api';
 import BaseModal from '@/components/ui/BaseModal';
+import userService from '../services/userService';
 import { 
   UserWithId, 
-  createUserDTO, 
+  createUserDTO,
   USER_STATES, 
   USER_ROLES,
   ROLE_NAMES,
@@ -37,12 +37,7 @@ export default function ApprovalModal({ user, isOpen, onClose, onUserUpdated }: 
     
     setIsLoading(true);
     try {
-      const updateData = createUserDTO(user, {
-        usuEstado: USER_STATES.ACTIVE,
-        id_rol: selectedRole
-      });
-      
-      await usuariosApi.actualizar(Number(user.idUsuario), updateData);
+      await userService.approve(user, selectedRole);
       refreshUserData(onUserUpdated);
       onClose();
     } catch (error: any) {
@@ -58,12 +53,7 @@ export default function ApprovalModal({ user, isOpen, onClose, onUserUpdated }: 
     
     setIsLoading(true);
     try {
-      const updateData = createUserDTO(user, {
-        usuEstado: USER_STATES.INACTIVE,
-        id_rol: USER_ROLES.SIN_VERIFICAR
-      });
-      
-      await usuariosApi.actualizar(Number(user.idUsuario), updateData);
+      await userService.reject(user);
       refreshUserData(onUserUpdated);
       onClose();
     } catch (error: any) {
