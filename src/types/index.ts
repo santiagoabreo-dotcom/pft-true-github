@@ -49,7 +49,7 @@ export interface User {
   mail: string;
   contrasenaHash?: string; // No se debe mostrar en frontend
   usuEstado: 'SIN VALIDAR' | 'ACTIVO' | 'INACTIVO';
-  nroSocio?: number;
+  nroSocio?: number; // Campo desde la BD (viene como nroSocio desde el DTO)
   calle: string;
   nroPuerta: string;
   nroApartamento?: string;
@@ -63,6 +63,9 @@ export interface User {
   usuario_creador?: string;
   usuario_actualizador?: string;
 }
+
+// Tipo extendido para compatibilidad con ABM
+export type UserWithId = User & { id: string | number };
 
 export interface Telefono {
   idUsuario: number;
