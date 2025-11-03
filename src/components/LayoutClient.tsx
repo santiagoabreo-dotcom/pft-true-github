@@ -17,6 +17,10 @@ export default function LayoutClient({ children }: Props) {
   // Rutas que NO requieren autenticación
   const publicRoutes = ['/auth/login', '/auth/register', '/'];
   const isPublicRoute = publicRoutes.includes(pathname);
+  
+  // También verificar si es una ruta de autenticación (que incluya cualquier subruta de /auth)
+  const isAuthRoute = pathname.startsWith('/auth');
+  const shouldBypassAuth = isPublicRoute || isAuthRoute;
 
   function toggleSidebar() {
     setSidebarOpen((s) => !s);
@@ -27,7 +31,7 @@ export default function LayoutClient({ children }: Props) {
   }
 
   // Si es una ruta pública, no mostrar navbar/sidebar ni AuthGuard
-  if (isPublicRoute) {
+  if (shouldBypassAuth) {
     return (
       <div className="min-h-screen bg-gray-50">
         {children}
