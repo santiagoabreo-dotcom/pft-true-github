@@ -16,7 +16,9 @@ const api = axios.create({
 // Interceptor para agregar JWT token automáticamente
 api.interceptors.request.use(
   (config) => {
+    console.log('=== REQUEST INTERCEPTOR ===');
     console.log('Request interceptor - URL:', config.url);
+    console.log('Request method:', config.method?.toUpperCase());
     // Obtener token del localStorage (Zustand persist lo guarda ahí)
     if (typeof window !== 'undefined') {
       const authStore = localStorage.getItem('auth-storage');
@@ -29,6 +31,17 @@ api.interceptors.request.use(
           if (token) {
             config.headers.Authorization = `Bearer ${token}`;
             console.log('Token agregado al header');
+            console.log('Authorization header:', config.headers.Authorization?.substring(0, 50) + '...');
+            
+            // Decodificar token para debugging
+            try {
+              const payload = JSON.parse(atob(token.split('.')[1]));
+              console.log('Token payload - Role:', payload.role);
+              console.log('Token payload - Sub:', payload.sub);
+              console.log('Token expira en:', new Date(payload.exp * 1000));
+            } catch (e) {
+              console.error('Error decodificando token en interceptor:', e);
+            }
           } else {
             console.log('No se encontró token en auth storage');
           }
@@ -39,6 +52,7 @@ api.interceptors.request.use(
         console.log('No hay auth storage disponible');
       }
     }
+    console.log('=== FIN REQUEST INTERCEPTOR ===');
     return config;
   },
   (error) => {
