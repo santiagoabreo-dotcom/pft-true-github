@@ -77,7 +77,7 @@ export default function ABMManager<T extends { id: string | number }>({
         onSort={setSort}
         onEdit={config.actions?.edit !== false ? handleEdit : undefined}
         onDelete={config.actions?.delete !== false ? handleDelete : undefined}
-        onView={handleView}
+        onView={config.actions?.view !== false ? handleView : undefined}
         onCreate={config.actions?.create !== false ? handleCreate : undefined}
         customActions={config.actions?.custom || []}
         showActions={

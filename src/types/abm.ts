@@ -35,6 +35,7 @@ export interface ActionButton {
   color: 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
   onClick: (row: any) => void;
   condition?: (row: any) => boolean; // Mostrar solo si se cumple condición
+  disabled?: boolean | ((row: any) => boolean); // Deshabilitar botón
 }
 
 export interface ABMConfig<T = any> {
@@ -49,6 +50,7 @@ export interface ABMConfig<T = any> {
     create?: boolean;
     edit?: boolean;
     delete?: boolean;
+    view?: boolean;
     custom?: ActionButton[];
   };
   
