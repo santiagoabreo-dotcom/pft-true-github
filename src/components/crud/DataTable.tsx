@@ -258,11 +258,19 @@ export default function DataTable<T extends { id: string | number }>({
                               
                               const colorClass = colorClasses[action.color] || colorClasses.primary;
                               
+                              // Verificar si el botón está deshabilitado
+                              const isDisabled = typeof action.disabled === 'function' 
+                                ? action.disabled(row) 
+                                : action.disabled || false;
+                              
                               return (
                                 <button
                                   key={action.key}
-                                  onClick={() => action.onClick(row)}
-                                  className={`inline-flex items-center justify-center w-8 h-8 border rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-opacity-50 ${colorClass}`}
+                                  onClick={isDisabled ? undefined : () => action.onClick(row)}
+                                  disabled={isDisabled}
+                                  className={`inline-flex items-center justify-center w-8 h-8 border rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-opacity-50 ${colorClass} ${
+                                    isDisabled ? 'opacity-50 cursor-not-allowed' : ''
+                                  }`}
                                   title={action.label}
                                 >
                                   {action.icon && <FontAwesomeIcon icon={action.icon} className="h-4 w-4" />}
