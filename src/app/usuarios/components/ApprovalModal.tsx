@@ -28,6 +28,9 @@ export default function ApprovalModal({ user, isOpen, onClose, onUserUpdated }: 
   const [isLoading, setIsLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState<number>(USER_ROLES.NO_SOCIO);
 
+  // Early return si no hay usuario
+  if (!user) return null;
+
   const isPending = isUserPending(user);
   const isApproved = isUserApproved(user);
   const isRejected = isUserRejected(user);

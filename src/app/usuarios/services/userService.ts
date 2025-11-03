@@ -73,16 +73,16 @@ export const ROLE_NAMES = {
 } as const;
 
 // Helpers para estados de usuario
-export function isUserPending(user: User): boolean {
-  return user.usuEstado === 'SIN VALIDAR';
+export function isUserPending(user: User | null): boolean {
+  return user ? user.usuEstado === 'SIN VALIDAR' : false;
 }
 
-export function isUserApproved(user: User): boolean {
-  return user.usuEstado === 'ACTIVO';
+export function isUserApproved(user: User | null): boolean {
+  return user ? user.usuEstado === 'ACTIVO' : false;
 }
 
-export function isUserRejected(user: User): boolean {
-  return user.usuEstado === 'INACTIVO';
+export function isUserRejected(user: User | null): boolean {
+  return user ? user.usuEstado === 'INACTIVO' : false;
 }
 
 // Implementación del servicio de usuarios
