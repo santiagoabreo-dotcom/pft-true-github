@@ -1,13 +1,36 @@
 // Página de bienvenida - ASUR
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
 import AsurLogo from '@/components/AsurLogo';
+import LoginModal from '@/components/auth/LoginModal';
+import RegisterModal from '@/components/auth/RegisterModal';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faUsers, 
-  faSignInAlt
+  faSignInAlt,
+  faUserPlus
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function HomePage() {
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showRegisterModal, setShowRegisterModal] = useState(false);
+
+  const openLogin = () => {
+    setShowRegisterModal(false);
+    setShowLoginModal(true);
+  };
+
+  const openRegister = () => {
+    setShowLoginModal(false);
+    setShowRegisterModal(true);
+  };
+
+  const closeModals = () => {
+    setShowLoginModal(false);
+    setShowRegisterModal(false);
+  };
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -28,13 +51,23 @@ export default function HomePage() {
               </div>
             </div>
             
-            <Link 
-              href="/auth/login"
-              className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              <FontAwesomeIcon icon={faSignInAlt} className="w-4 h-4 mr-2" />
-              Iniciar Sesión
-            </Link>
+            <div className="flex items-center space-x-3">
+              <button
+                onClick={openRegister}
+                className="inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+              >
+                <FontAwesomeIcon icon={faUserPlus} className="w-4 h-4 mr-2" />
+                Registrarse
+              </button>
+              
+              <button
+                onClick={openLogin}
+                className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                <FontAwesomeIcon icon={faSignInAlt} className="w-4 h-4 mr-2" />
+                Iniciar Sesión
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -49,13 +82,23 @@ export default function HomePage() {
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
             Plataforma digital para la gestión de la Asociación de Sordos del Uruguay
           </p>
-          <Link 
-            href="/auth/login"
-            className="inline-flex items-center px-6 py-3 text-lg font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            <FontAwesomeIcon icon={faSignInAlt} className="w-5 h-5 mr-2" />
-            Acceder al Sistema
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button
+              onClick={openLogin}
+              className="inline-flex items-center justify-center px-6 py-3 text-lg font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              <FontAwesomeIcon icon={faSignInAlt} className="w-5 h-5 mr-2" />
+              Acceder al Sistema
+            </button>
+            
+            <button
+              onClick={openRegister}
+              className="inline-flex items-center justify-center px-6 py-3 text-lg font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+            >
+              <FontAwesomeIcon icon={faUserPlus} className="w-5 h-5 mr-2" />
+              Crear Cuenta
+            </button>
+          </div>
         </div>
 
         {/* Features */}
@@ -125,6 +168,19 @@ export default function HomePage() {
           </p>
         </div>
       </footer>
+
+      {/* Modales */}
+      <LoginModal 
+        isOpen={showLoginModal}
+        onClose={closeModals}
+        onSwitchToRegister={openRegister}
+      />
+      
+      <RegisterModal 
+        isOpen={showRegisterModal}
+        onClose={closeModals}
+        onSwitchToLogin={openLogin}
+      />
     </div>
   );
 }

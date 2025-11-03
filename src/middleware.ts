@@ -29,16 +29,13 @@ export function middleware(request: NextRequest) {
     }
   }
   
-  // Si está en login y ya tiene token, ir al dashboard
+  // Si está en login y ya tiene token, ir al dashboard  
   if (pathname === '/auth/login') {
     const token = request.cookies.get('auth-token')?.value;
     if (token) {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
   }
-  
-  // La página raíz (/) es pública, no redirigir
-  // Los usuarios autenticados pueden acceder desde el botón en la landing page
   
   return NextResponse.next();
 }
