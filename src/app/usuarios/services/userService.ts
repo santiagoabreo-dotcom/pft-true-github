@@ -49,7 +49,7 @@ export function createUserDTO(user: UserWithId, overrides: Partial<any> = {}) {
 
 // Estados de usuario comunes
 export const USER_STATES = {
-  PENDING: 5, // SIN_VERIFICAR  
+  PENDING: 'SIN VALIDAR', // Estado pendiente
   ACTIVE: 'ACTIVO',
   INACTIVE: 'INACTIVO'
 } as const;
@@ -74,7 +74,11 @@ export const ROLE_NAMES = {
 
 // Helpers para estados de usuario
 export function isUserPending(user: User | null): boolean {
-  return user ? user.usuEstado === 'SIN VALIDAR' : false;
+  console.log('isUserPending - user:', user);
+  console.log('isUserPending - usuEstado:', user?.usuEstado);
+  const result = user ? user.usuEstado === 'SIN VALIDAR' : false;
+  console.log('isUserPending - result:', result);
+  return result;
 }
 
 export function isUserApproved(user: User | null): boolean {
@@ -157,7 +161,8 @@ export const userService: UserService = {
   async listPending() {
     try {
       const response = await usuariosApi.listarSinVerificar();
-      console.log('[UserService] Lista usuarios pendientes:', response);
+      console.log('[UserService] Lista usuarios pendientes - RAW:', response);
+      console.log('[UserService] Lista usuarios pendientes - DATA:', response.data);
       return response;
     } catch (error) {
       console.error('[UserService] Error al cargar usuarios pendientes:', error);
@@ -168,12 +173,7 @@ export const userService: UserService = {
   // Aprobar usuario y asignar perfil
   async approve(user: UserWithId, profileId: number) {
     try {
-      const updateData = createUserDTO(user, {
-        usuEstado: USER_STATES.ACTIVE,
-        idPerfil: profileId
-      });
-      
-      await usuariosApi.actualizar(Number(user.idUsuario), updateData);
+      await usuariosApi.aprobar(Number(user.idUsuario), profileId);
       console.log('[UserService] Usuario aprobado:', user.idUsuario);
       
       // Disparar actualización de datos
@@ -187,11 +187,7 @@ export const userService: UserService = {
   // Rechazar usuario
   async reject(user: UserWithId) {
     try {
-      const updateData = createUserDTO(user, {
-        usuEstado: USER_STATES.INACTIVE
-      });
-      
-      await usuariosApi.actualizar(Number(user.idUsuario), updateData);
+      await usuariosApi.rechazar(Number(user.idUsuario));
       console.log('[UserService] Usuario rechazado:', user.idUsuario);
       
       // Disparar actualización de datos
