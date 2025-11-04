@@ -31,9 +31,17 @@ export default function ApprovalModal({ user, isOpen, onClose, onUserUpdated }: 
   // Early return si no hay usuario
   if (!user) return null;
 
+  console.log('ApprovalModal - Usuario recibido:', user);
+  console.log('ApprovalModal - usuEstado:', user.usuEstado);
+  console.log('ApprovalModal - id_rol:', user.id_rol);
+
   const isPending = isUserPending(user);
   const isApproved = isUserApproved(user);
   const isRejected = isUserRejected(user);
+  
+  console.log('ApprovalModal - isPending:', isPending);
+  console.log('ApprovalModal - isApproved:', isApproved);
+  console.log('ApprovalModal - isRejected:', isRejected);
 
   const handleApprove = async () => {
     if (!user) return;

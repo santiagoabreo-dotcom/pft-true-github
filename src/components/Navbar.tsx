@@ -6,6 +6,7 @@ import AsurLogo from '@/components/AsurLogo';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUser, faBars, faCog, faSignOutAlt, faSignInAlt } from '@fortawesome/free-solid-svg-icons';
 import { useAuthStore } from '@/store/auth';
+import { useLogout } from '@/hooks/useLogout';
 import Link from 'next/link';
 
 type Props = {
@@ -15,7 +16,8 @@ type Props = {
 export default function Navbar({ onToggleSidebar }: Props) {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const { user, isLoggedIn, logout } = useAuthStore();
+  const { user, isLoggedIn } = useAuthStore();
+  const { logoutComplete } = useLogout();
 
   // Cerrar dropdown al hacer clic fuera
   useEffect(() => {
@@ -31,8 +33,8 @@ export default function Navbar({ onToggleSidebar }: Props) {
     };
   }, []);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logoutComplete();
     setIsUserMenuOpen(false);
   };
 

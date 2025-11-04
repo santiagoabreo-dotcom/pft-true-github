@@ -19,6 +19,24 @@ api.interceptors.request.use(
     console.log('=== REQUEST INTERCEPTOR ===');
     console.log('Request interceptor - URL:', config.url);
     console.log('Request method:', config.method?.toUpperCase());
+    
+    // Rutas que NO requieren autenticación
+    const publicEndpoints = [
+      '/auth/login',
+      '/auth/google',
+      '/auth/register' // Nuevo endpoint público de registro
+    ];
+    
+    const isPublicEndpoint = publicEndpoints.some(endpoint => 
+      config.url?.includes(endpoint)
+    );
+    
+    if (isPublicEndpoint && config.method?.toLowerCase() === 'post') {
+      console.log('Endpoint público detectado, no agregando token');
+      console.log('=== FIN REQUEST INTERCEPTOR ===');
+      return config;
+    }
+    
     // Obtener token del localStorage (Zustand persist lo guarda ahí)
     if (typeof window !== 'undefined') {
       const authStore = localStorage.getItem('auth-storage');
@@ -85,6 +103,8 @@ export const usuariosApi = {
   eliminar: (id: number) => api.delete(`/usuarios/${id}`),
   actualizarMisDatos: (usuario: any) => api.put('/usuarios/me', usuario),
   listarSinVerificar: () => api.get('/usuarios/sin-verificar'),
+  aprobar: (id: number, roleId: number) => api.post(`/usuarios/${id}/approve?roleId=${roleId}`),
+  rechazar: (id: number) => api.post(`/usuarios/${id}/reject`),
 };
 
 // ===== PERFILES =====
@@ -196,6 +216,7 @@ export const authApi = {
     }),
   refresh: () => api.post('/auth/refresh'),
   logout: () => api.post('/auth/logout'),
+  register: (userData: any) => api.post('/auth/register', userData), // Registro público
 };
 
 export default api;
