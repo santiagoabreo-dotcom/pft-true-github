@@ -103,6 +103,7 @@ export function useAuth() {
   return {
     user,
     isLoggedIn,
+    setUser, // Agregar setUser al return
     login,
     logout,
     refreshToken,
