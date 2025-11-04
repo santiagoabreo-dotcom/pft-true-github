@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store/auth';
+import { useSession, signOut } from 'next-auth/react';
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -10,6 +11,7 @@ interface AuthGuardProps {
 
 export default function AuthGuard({ children }: AuthGuardProps) {
   const { isLoggedIn, user } = useAuthStore();
+  const { data: session, status } = useSession(); // Agregar sesión de NextAuth
   const router = useRouter();
   const pathname = usePathname();
   const [isChecking, setIsChecking] = useState(true);
@@ -26,12 +28,23 @@ export default function AuthGuard({ children }: AuthGuardProps) {
       // Verificar autenticación en múltiples fuentes
       let hasAuth = false;
       
-      // 1. Verificar estado de Zustand
+      // 1. Verificar estado de Zustand (JWT tradicional o Google con backend token)
       if (isLoggedIn && user && user.token) {
         hasAuth = true;
       }
       
-      // 2. Si no hay auth en Zustand, verificar localStorage
+      // 2. Verificar sesión de NextAuth SOLO si también hay token del backend
+      if (status === 'authenticated' && session?.user && user?.token) {
+        hasAuth = true;
+      }
+      
+      // 3. Si hay sesión de Google pero NO hay token del backend, limpiar sesión problemática
+      if (status === 'authenticated' && session?.user && !user?.token) {
+        signOut({ redirect: false });
+        hasAuth = false;
+      }
+      
+      // 4. Si no hay auth en Zustand, verificar localStorage
       if (!hasAuth) {
         try {
           const authStorage = localStorage.getItem('auth-storage');
@@ -45,11 +58,11 @@ export default function AuthGuard({ children }: AuthGuardProps) {
             }
           }
         } catch (error) {
-          console.error('Error verificando localStorage:', error);
+          // Error silencioso - localStorage puede no estar disponible
         }
       }
       
-      // 3. Verificar cookies como último recurso
+      // 5. Verificar cookies como último recurso
       if (!hasAuth) {
         const cookies = document.cookie.split(';');
         const authTokenCookie = cookies.find(cookie => 
@@ -74,7 +87,19 @@ export default function AuthGuard({ children }: AuthGuardProps) {
     };
 
     checkAuth();
-  }, [isLoggedIn, user, router, pathname, hasChecked]);
+  }, [isLoggedIn, user, router, pathname, hasChecked, status, session]);
+
+  // Si NextAuth aún está cargando, esperar
+  if (status === 'loading') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Verificando autenticación...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Si aún está verificando, mostrar loading
   if (isChecking) {
