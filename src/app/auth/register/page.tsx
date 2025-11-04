@@ -4,13 +4,15 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AsurLogo from '@/components/AsurLogo';
-import { usuariosApi } from '@/lib/api';
+import { authApi } from '@/lib/api';
+import { useGoogleAuth } from '@/hooks/useGoogleAuth';
 
 export default function RegisterPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const { signInWithGoogle, isLoading: googleLoading } = useGoogleAuth();
   
   // Formulario simplificado que mapea a la API completa
   const [formData, setFormData] = useState({
@@ -70,7 +72,7 @@ export default function RegisterPage() {
         telefonos: [{ numero: formData.telefono, tipo: 'CELULAR' }]
       };
 
-      await usuariosApi.crear(dataToSend);
+      await authApi.register(dataToSend);
       setSuccess(true);
       
       // Redirigir después de 3 segundos
@@ -83,6 +85,17 @@ export default function RegisterPage() {
       setError(message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleRegister = async () => {
+    try {
+      const result = await signInWithGoogle();
+      if (!result.success) {
+        setError(result.error || 'Error en registro con Google');
+      }
+    } catch (err) {
+      setError('Error de conexión con Google');
     }
   };
 
@@ -99,7 +112,7 @@ export default function RegisterPage() {
             <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
               ¡Cuenta creada exitosamente!
             </h2>
-            <p className="mt-2 text-center text-sm text-gray-600">
+            <p className="mt-2 text-center text-sm text-gray-800 font-medium">
               Te hemos enviado un email de bienvenida.
               Serás redirigido al login en unos segundos...
             </p>
@@ -121,7 +134,7 @@ export default function RegisterPage() {
               </div>
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mb-1">Crear Cuenta</h1>
-            <p className="text-gray-600 text-sm">Únete a la comunidad ASUR</p>
+            <p className="text-gray-800 text-sm font-medium">Únete a la comunidad ASUR</p>
           </div>
 
           {/* Formulario */}
@@ -135,7 +148,7 @@ export default function RegisterPage() {
             {/* Nombre y Apellido */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="priNombre" className="block text-sm font-semibold text-gray-900 mb-2">
+                <label htmlFor="priNombre" className="block text-sm font-bold text-gray-900 mb-2">
                   Nombre *
                 </label>
                 <input
@@ -144,14 +157,14 @@ export default function RegisterPage() {
                   type="text"
                   value={formData.priNombre}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-4 py-3 border-2 border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 placeholder-gray-500"
                   placeholder="Tu nombre"
                   required
                 />
               </div>
 
               <div>
-                <label htmlFor="priApellido" className="block text-sm font-semibold text-gray-900 mb-2">
+                <label htmlFor="priApellido" className="block text-sm font-bold text-gray-900 mb-2">
                   Apellido *
                 </label>
                 <input
@@ -160,7 +173,7 @@ export default function RegisterPage() {
                   type="text"
                   value={formData.priApellido}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-4 py-3 border-2 border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 placeholder-gray-500"
                   placeholder="Tu apellido"
                   required
                 />
@@ -169,7 +182,7 @@ export default function RegisterPage() {
 
             {/* Email */}
             <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-900 mb-2">
+              <label htmlFor="email" className="block text-sm font-bold text-gray-900 mb-2">
                 Email *
               </label>
               <input
@@ -178,7 +191,7 @@ export default function RegisterPage() {
                 type="email"
                 value={formData.email}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                className="w-full px-4 py-3 border-2 border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 placeholder-gray-500"
                 placeholder="tu@email.com"
                 required
               />
@@ -186,7 +199,7 @@ export default function RegisterPage() {
 
             {/* Documento */}
             <div>
-              <label htmlFor="nroDocumento" className="block text-sm font-semibold text-gray-900 mb-2">
+              <label htmlFor="nroDocumento" className="block text-sm font-bold text-gray-900 mb-2">
                 Documento *
               </label>
               <input
@@ -195,7 +208,7 @@ export default function RegisterPage() {
                 type="text"
                 value={formData.nroDocumento}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                className="w-full px-4 py-3 border-2 border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 placeholder-gray-500"
                 placeholder="12345678"
                 required
               />
@@ -203,7 +216,7 @@ export default function RegisterPage() {
 
             {/* Teléfono */}
             <div>
-              <label htmlFor="telefono" className="block text-sm font-semibold text-gray-900 mb-2">
+              <label htmlFor="telefono" className="block text-sm font-bold text-gray-900 mb-2">
                 Teléfono *
               </label>
               <input
@@ -212,7 +225,7 @@ export default function RegisterPage() {
                 type="tel"
                 value={formData.telefono}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                className="w-full px-4 py-3 border-2 border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 placeholder-gray-500"
                 placeholder="099123456"
                 required
               />
@@ -220,7 +233,7 @@ export default function RegisterPage() {
 
             {/* Contraseña */}
             <div>
-              <label htmlFor="contrasena" className="block text-sm font-semibold text-gray-900 mb-2">
+              <label htmlFor="contrasena" className="block text-sm font-bold text-gray-900 mb-2">
                 Contraseña *
               </label>
               <input
@@ -229,7 +242,7 @@ export default function RegisterPage() {
                 type="password"
                 value={formData.contrasena}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                className="w-full px-4 py-3 border-2 border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 placeholder-gray-500"
                 placeholder="Mínimo 6 caracteres"
                 required
                 minLength={6}
@@ -238,7 +251,7 @@ export default function RegisterPage() {
 
             {/* Confirmar Contraseña */}
             <div>
-              <label htmlFor="confirmarContrasena" className="block text-sm font-semibold text-gray-900 mb-2">
+              <label htmlFor="confirmarContrasena" className="block text-sm font-bold text-gray-900 mb-2">
                 Confirmar Contraseña *
               </label>
               <input
@@ -247,7 +260,7 @@ export default function RegisterPage() {
                 type="password"
                 value={formData.confirmarContrasena}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                className="w-full px-4 py-3 border-2 border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 placeholder-gray-500"
                 placeholder="Confirma tu contraseña"
                 required
                 minLength={6}
@@ -270,7 +283,7 @@ export default function RegisterPage() {
               <div className="w-full border-t border-gray-300" />
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">O regístrate con</span>
+              <span className="px-2 bg-white text-gray-700 font-medium">O regístrate con</span>
             </div>
           </div>
 
@@ -278,8 +291,9 @@ export default function RegisterPage() {
           <div className="space-y-3">
             <button
               type="button"
-              onClick={() => alert('Función de Google OAuth será implementada próximamente')}
-              className="w-full flex justify-center items-center py-3 px-4 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200"
+              onClick={handleGoogleRegister}
+              disabled={googleLoading}
+              className="w-full flex justify-center items-center py-3 px-4 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200 disabled:opacity-50"
             >
               <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -287,7 +301,7 @@ export default function RegisterPage() {
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
               </svg>
-              Continuar con Google
+              {googleLoading ? 'Conectando...' : 'Continuar con Google'}
             </button>
 
             <button
@@ -307,13 +321,13 @@ export default function RegisterPage() {
 
           {/* Enlaces */}
           <div className="mt-4 text-center text-sm">
-            <p className="text-gray-600">
+            <p className="text-gray-800 font-medium">
               ¿Ya tienes cuenta?{' '}
-              <Link href="/auth/login" className="text-blue-600 hover:text-blue-500">
+              <Link href="/auth/login" className="text-blue-600 hover:text-blue-500 font-semibold">
                 Inicia sesión
               </Link>
             </p>
-            <Link href="/" className="text-gray-500 hover:text-gray-700">
+            <Link href="/" className="text-gray-700 hover:text-gray-900 font-medium">
               ← Volver al inicio
             </Link>
           </div>
